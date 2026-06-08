@@ -52,6 +52,8 @@ Local normal install:
 python3 -m pip install .
 ```
 
+Note: `pip` may display the distribution name as `hc-placeholder` because Python packaging normalizes underscores and hyphens in project names. The installed command is still `hc_placeholder`.
+
 Install directly from a Git repository after publishing:
 
 ```bash

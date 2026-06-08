@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import hc_place_holder as hc
+import hc_placeholder as hc
 
 
 def uc_s(label: str) -> str:

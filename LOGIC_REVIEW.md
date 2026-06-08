@@ -1,6 +1,6 @@
 # hc-placeholder 逻辑审查与优化建议
 
-本文档审查 `hc_place_holder.py` 的表生成逻辑和方法学假设。结论先行：当前代码适合生成可追踪的 operational placeholder taxonomy，但这些 placeholder 不应被解释为正式分类单元；如果用于数据库发布或跨批次更新，需要增加稳定命名、版本记录、敏感性分析和质量控制。
+本文档审查 `hc_placeholder/core.py` 的表生成逻辑和方法学假设。结论先行：当前代码适合生成可追踪的 operational placeholder taxonomy，但这些 placeholder 不应被解释为正式分类单元；如果用于数据库发布或跨批次更新，需要增加稳定命名、版本记录、敏感性分析和质量控制。
 
 ## 当前逻辑
 

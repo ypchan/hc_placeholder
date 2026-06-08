@@ -5,10 +5,13 @@
 The source layout is intentionally shallow:
 
 ```text
-hc_place_holder.py      # main module and CLI
+hc_placeholder/
+  core.py               # FASTA, UC, clustering, taxonomy table logic
+  cli.py                # command-line interface
+  __main__.py           # python -m hc_placeholder entry point
 pyproject.toml          # install metadata
 tests/                  # lightweight standard-library tests
-LOGIC_REVIEW.md         # method and table-logic review
+LOGIC_REVIEW.md         # method and table logic review
 ```
 
 ## Method Summary
@@ -80,6 +83,20 @@ hc-placeholder \
   --domain Archaea \
   --threads 24 \
   --strand both
+```
+
+Run from the repository root without installing the console script:
+
+```bash
+python3 -m hc_placeholder --help
+```
+
+Import from Python:
+
+```python
+import hc_placeholder as hc
+
+records = hc.read_fasta_records("input.fa")
 ```
 
 Reuse existing UC files without rerunning `vsearch`:

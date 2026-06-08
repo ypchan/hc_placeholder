@@ -26,10 +26,10 @@ classifiers = [
 dependencies = []
 
 [project.scripts]
-hc-placeholder = "hc_place_holder:main"
+hc-placeholder = "hc_placeholder.cli:main"
 
-[tool.setuptools]
-py-modules = ["hc_place_holder"]
+[tool.setuptools.packages.find]
+include = ["hc_placeholder*"]
 
 [tool.setuptools.exclude-package-data]
 "*" = ["tests/*"]

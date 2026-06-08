@@ -51,7 +51,7 @@ class SmartArgumentParser(argparse.ArgumentParser):
             self._print_message(f"\nHint: {hint}\n", sys.stderr)
 
         self._print_message(
-            "\nRun `hc-placeholder --help` for full usage and examples.\n",
+            "\nRun `hc_placeholder --help` for full usage and examples.\n",
             sys.stderr,
         )
         self.exit(2)
@@ -106,8 +106,8 @@ class SmartArgumentParser(argparse.ArgumentParser):
 
 def parse_args(argv=None):
     parser = SmartArgumentParser(
-        prog="hc-placeholder",
-        usage="hc-placeholder -i FASTA --output-prefix NAME [options]",
+        prog="hc_placeholder",
+        usage="hc_placeholder -i FASTA --output-prefix NAME [options]",
         description=(
             "Build hierarchical placeholder taxonomy using vsearch. "
             "It clusters with vsearch, traces UC files, and writes SINTAX-compatible "
@@ -116,9 +116,9 @@ def parse_args(argv=None):
         epilog=textwrap.dedent(
             """
             Examples:
-              hc-placeholder -i input.fa --output-prefix FLPace16S
-              hc-placeholder -i input.fa --output-prefix FLPace16S --placeholder-prefix hifimeta
-              hc-placeholder -i input.fa --output-prefix FLPace16S --skip-clustering
+              hc_placeholder -i input.fa --output-prefix FLPace16S
+              hc_placeholder -i input.fa --output-prefix FLPace16S --placeholder-prefix hifimeta
+              hc_placeholder -i input.fa --output-prefix FLPace16S --skip-clustering
 
             Prefixes:
               --output-prefix       Prefix for output files and vsearch UC/centroid files.
@@ -231,7 +231,7 @@ def parse_args(argv=None):
             2,
             "\nError: missing required arguments: --input/-i and --output-prefix\n\n"
             "Example:\n"
-            "  hc-placeholder -i input.fa --output-prefix FLPace16S\n",
+            "  hc_placeholder -i input.fa --output-prefix FLPace16S\n",
         )
 
     args = parser.parse_args(argv)
@@ -263,7 +263,7 @@ def parse_args(argv=None):
         parser.error(
             "missing required argument(s): "
             + ", ".join(missing)
-            + ". Example: hc-placeholder -i input.fa --output-prefix FLPace16S"
+            + ". Example: hc_placeholder -i input.fa --output-prefix FLPace16S"
         )
 
     if args.vsearch_threads < 1:

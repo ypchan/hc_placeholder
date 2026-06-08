@@ -1,6 +1,6 @@
-# hc-placeholder
+# hc_placeholder
 
-`hc-placeholder` uses `vsearch` UC files to build a hierarchical placeholder taxonomy and writes SINTAX-compatible FASTA plus TSV tables.
+`hc_placeholder` uses `vsearch` UC files to build a hierarchical placeholder taxonomy and writes SINTAX-compatible FASTA plus TSV tables.
 
 The source layout is intentionally shallow:
 
@@ -55,20 +55,20 @@ python3 -m pip install .
 Install directly from a Git repository after publishing:
 
 ```bash
-python3 -m pip install git+https://github.com/<owner>/hc-placeholder.git
+python3 -m pip install git+https://github.com/ypchan/hc_placeholder.git
 ```
 
 Update from the Git repository:
 
 ```bash
-python3 -m pip install -U git+https://github.com/<owner>/hc-placeholder.git
+python3 -m pip install -U git+https://github.com/ypchan/hc_placeholder.git
 ```
 
 For isolated command-line installs, `pipx` is also suitable:
 
 ```bash
-pipx install git+https://github.com/<owner>/hc-placeholder.git
-pipx upgrade hc-placeholder
+pipx install git+https://github.com/ypchan/hc_placeholder.git
+pipx upgrade hc_placeholder
 ```
 
 ## Usage
@@ -76,7 +76,7 @@ pipx upgrade hc-placeholder
 Run clustering and build outputs:
 
 ```bash
-hc-placeholder \
+hc_placeholder \
   --input input.fa \
   --output-prefix FLPace16S \
   --outdir hc_cluster \
@@ -102,7 +102,7 @@ records = hc.read_fasta_records("input.fa")
 Reuse existing UC files without rerunning `vsearch`:
 
 ```bash
-hc-placeholder \
+hc_placeholder \
   --input input.fa \
   --output-prefix FLPace16S \
   --outdir hc_cluster \

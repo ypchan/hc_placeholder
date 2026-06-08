@@ -1,0 +1,130 @@
+# hc-placeholder
+
+`hc-placeholder` uses `vsearch` UC files to build a hierarchical placeholder taxonomy and writes SINTAX-compatible FASTA plus TSV tables.
+
+The source layout is intentionally shallow:
+
+```text
+hc_place_holder.py      # main module and CLI
+pyproject.toml          # install metadata
+tests/                  # lightweight standard-library tests
+LOGIC_REVIEW.md         # method and table-logic review
+```
+
+## Method Summary
+
+The default workflow is:
+
+1. Cluster all input sequences at species level (`--id 0.972`).
+2. Cluster species centroids to genus (`0.901`).
+3. Continue centroid-to-centroid clustering for family (`0.801`), order (`0.729`), class (`0.722`), and phylum (`0.696`).
+4. Trace every original sequence through the UC files.
+5. Assign placeholder names such as `FLPace16S_p000001`.
+6. Write all original sequences, not only centroids, to a SINTAX-compatible FASTA.
+
+Existing `;tax=` annotations in input FASTA headers are ignored for naming. The default domain is `Archaea`, but it can be changed with `--domain`.
+
+## Requirements
+
+- Python 3.9+
+- `vsearch` available in `PATH`, unless using `--skip-clustering` with existing UC files
+
+Check `vsearch`:
+
+```bash
+vsearch --version
+```
+
+## Install
+
+Local editable install for development:
+
+```bash
+python3 -m pip install -e .
+```
+
+Local normal install:
+
+```bash
+python3 -m pip install .
+```
+
+Install directly from a Git repository after publishing:
+
+```bash
+python3 -m pip install git+https://github.com/<owner>/hc-placeholder.git
+```
+
+Update from the Git repository:
+
+```bash
+python3 -m pip install -U git+https://github.com/<owner>/hc-placeholder.git
+```
+
+For isolated command-line installs, `pipx` is also suitable:
+
+```bash
+pipx install git+https://github.com/<owner>/hc-placeholder.git
+pipx upgrade hc-placeholder
+```
+
+## Usage
+
+Run clustering and build outputs:
+
+```bash
+hc-placeholder \
+  --input input.fa \
+  --outdir hier_placeholder \
+  --prefix FLPace16S \
+  --domain Archaea \
+  --threads 24 \
+  --strand both
+```
+
+Reuse existing UC files without rerunning `vsearch`:
+
+```bash
+hc-placeholder \
+  --input input.fa \
+  --outdir hier_placeholder \
+  --prefix FLPace16S \
+  --skip-clustering
+```
+
+The UC files must match the naming pattern:
+
+```text
+<prefix>.species.id0.972.uc
+<prefix>.genus.id0.901.uc
+<prefix>.family.id0.801.uc
+<prefix>.order.id0.729.uc
+<prefix>.class.id0.722.uc
+<prefix>.phylum.id0.696.uc
+```
+
+## Outputs
+
+For prefix `FLPace16S`, the main outputs are:
+
+```text
+FLPace16S.placeholder.sintax.fa
+FLPace16S.placeholder.hierarchy.mapping.tsv
+FLPace16S.placeholder.taxonomy.tsv
+FLPace16S.placeholder.rank.summary.tsv
+FLPace16S.placeholder.name.map.tsv
+```
+
+The mapping table is the most complete audit table. It includes original IDs, centroid IDs at every rank, placeholder names, domain, and final lineage.
+
+## Tests
+
+The tests use only the Python standard library:
+
+```bash
+python3 -m unittest discover
+```
+
+## Notes
+
+Placeholder ranks are operational clusters, not formally validated taxonomic names. For production reference databases, record the `vsearch` version, input FASTA checksum, threshold set, and command line for each release.

@@ -4,6 +4,7 @@ import sys
 import textwrap
 from pathlib import Path
 
+from . import console
 from .core import (
     DEFAULT_DOMAIN,
     __version__,
@@ -22,11 +23,29 @@ from .core import (
 
 DEFAULT_OUTDIR = "hc_cluster"
 DEFAULT_PLACEHOLDER_PREFIX = "hifimeta"
+COLOR_CHOICES = ("auto", "always", "never")
+
+
+def preparse_color_mode(argv):
+    if "--color" not in argv and not any(arg.startswith("--color=") for arg in argv):
+        return "auto"
+
+    for index, arg in enumerate(argv):
+        if arg.startswith("--color="):
+            return arg.split("=", 1)[1]
+
+        if arg == "--color" and index + 1 < len(argv):
+            return argv[index + 1]
+
+    return "auto"
 
 
 class HelpFormatter(
     argparse.RawDescriptionHelpFormatter,
 ):
+    def start_section(self, heading):
+        super().start_section(console.style(heading, "heading"))
+
     def _get_help_string(self, action):
         help_text = action.help
 
@@ -40,18 +59,38 @@ class HelpFormatter(
 
         return help_text
 
+    def _format_action_invocation(self, action):
+        if not action.option_strings:
+            return super()._format_action_invocation(action)
+
+        if action.nargs == 0:
+            return ", ".join(console.style(option, "option") for option in action.option_strings)
+
+        default = self._get_default_metavar_for_optional(action)
+        args_string = console.style(self._format_args(action, default), "metavar")
+        return ", ".join(
+            f"{console.style(option, 'option')} {args_string}"
+            for option in action.option_strings
+        )
+
 
 class SmartArgumentParser(argparse.ArgumentParser):
     def error(self, message):
         self.print_usage(sys.stderr)
-        self._print_message(f"\nError: {message}\n", sys.stderr)
+        self._print_message(
+            f"\n{console.style('Error:', 'error')} {message}\n",
+            sys.stderr,
+        )
 
         hint = self._build_error_hint(message)
         if hint:
-            self._print_message(f"\nHint: {hint}\n", sys.stderr)
+            self._print_message(
+                f"\n{console.style('Hint:', 'hint')} {hint}\n",
+                sys.stderr,
+            )
 
         self._print_message(
-            "\nRun `hc_placeholder --help` for full usage and examples.\n",
+            f"\nRun `{console.style('hc_placeholder --help', 'option')}` for full usage and examples.\n",
             sys.stderr,
         )
         self.exit(2)
@@ -105,9 +144,21 @@ class SmartArgumentParser(argparse.ArgumentParser):
 
 
 def parse_args(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+
+    color_mode = preparse_color_mode(argv)
+    help_stream = sys.stdout if "--help" in argv or "-h" in argv else sys.stderr
+    console.configure_color(color_mode, stream=help_stream)
+
     parser = SmartArgumentParser(
         prog="hc_placeholder",
-        usage="hc_placeholder -i FASTA --output-prefix NAME [options]",
+        usage=(
+            f"{console.style('hc_placeholder', 'prog')} "
+            f"{console.style('-i', 'option')} {console.style('FASTA', 'metavar')} "
+            f"{console.style('--output-prefix', 'option')} {console.style('NAME', 'metavar')} "
+            "[options]"
+        ),
         description=(
             "Build hierarchical placeholder taxonomy using vsearch. "
             "It clusters with vsearch, traces UC files, and writes SINTAX-compatible "
@@ -222,14 +273,18 @@ def parse_args(argv=None):
         ),
     )
 
-    if argv is None:
-        argv = sys.argv[1:]
+    workflow.add_argument(
+        "--color",
+        choices=COLOR_CHOICES,
+        default="auto",
+        help="Colorize terminal output.",
+    )
 
     if not argv:
         parser.print_help(sys.stderr)
         parser.exit(
             2,
-            "\nError: missing required arguments: --input/-i and --output-prefix\n\n"
+            f"\n{console.style('Error:', 'error')} missing required arguments: --input/-i and --output-prefix\n\n"
             "Example:\n"
             "  hc_placeholder -i input.fa --output-prefix FLPace16S\n",
         )
@@ -241,16 +296,14 @@ def parse_args(argv=None):
 
     if args.legacy_prefix:
         args.output_prefix = args.legacy_prefix
-        print(
-            "[WARN] --prefix is deprecated; use --output-prefix for output file naming.",
-            file=sys.stderr,
+        console.warn(
+            "--prefix is deprecated; use --output-prefix for output file naming."
         )
 
     if args.legacy_threads is not None:
         args.vsearch_threads = args.legacy_threads
-        print(
-            "[WARN] --threads is deprecated; use --vsearch-threads to make the scope explicit.",
-            file=sys.stderr,
+        console.warn(
+            "--threads is deprecated; use --vsearch-threads to make the scope explicit."
         )
 
     missing = []
@@ -273,28 +326,40 @@ def parse_args(argv=None):
 
 
 def missing_input_message(input_fasta: Path) -> str:
-    message = f"Error: input FASTA not found: {input_fasta}"
+    message = f"{console.style('Error:', 'error')} input FASTA not found: {console.style(input_fasta, 'path')}"
     parent = input_fasta.parent
 
     if not parent.exists():
-        return message + f"\nHint: parent directory does not exist: {parent}"
+        return (
+            message
+            + f"\n{console.style('Hint:', 'hint')} parent directory does not exist: "
+            + console.style(parent, "path")
+        )
 
     candidates = [path.name for path in parent.iterdir() if path.is_file()]
     matches = difflib.get_close_matches(input_fasta.name, candidates, n=3, cutoff=0.45)
 
     if matches:
         shown = ", ".join(str(parent / match) for match in matches)
-        return message + f"\nHint: did you mean one of these files? {shown}"
+        return (
+            message
+            + f"\n{console.style('Hint:', 'hint')} did you mean one of these files? "
+            + console.style(shown, "path")
+        )
 
-    return message + "\nHint: check the FASTA path after --input/-i."
+    return (
+        message
+        + f"\n{console.style('Hint:', 'hint')} check the FASTA path after --input/-i."
+    )
 
 
 def main(argv=None):
     args = parse_args(argv)
+    console.configure_color(args.color, stream=sys.stdout)
     try:
         run(args)
     except (FileNotFoundError, RuntimeError, ValueError) as exc:
-        raise SystemExit(f"Error: {exc}") from None
+        raise SystemExit(f"{console.style('Error:', 'error')} {exc}") from None
 
 
 def run(args):
@@ -320,15 +385,15 @@ def run(args):
         check_executable(args.vsearch)
 
     print()
-    print("[INFO] Input FASTA        :", input_fasta)
-    print("[INFO] Output dir         :", outdir)
-    print("[INFO] Output prefix      :", output_prefix)
-    print("[INFO] Placeholder prefix :", placeholder_prefix)
-    print("[INFO] Domain             :", domain)
-    print("[INFO] VSEARCH threads    :", args.vsearch_threads)
-    print("[INFO] Strand             :", args.strand)
-    print("[INFO] VSEARCH            :", args.vsearch)
-    print("[INFO] Skip clustering    :", args.skip_clustering)
+    console.info("Input FASTA", input_fasta)
+    console.info("Output dir", outdir)
+    console.info("Output prefix", output_prefix)
+    console.info("Placeholder prefix", placeholder_prefix)
+    console.info("Domain", domain)
+    console.info("VSEARCH threads", args.vsearch_threads)
+    console.info("Strand", args.strand)
+    console.info("VSEARCH", args.vsearch)
+    console.info("Skip clustering", args.skip_clustering)
 
     if not args.skip_clustering:
         run_vsearch_hierarchical_clustering(
@@ -340,7 +405,7 @@ def run(args):
             vsearch_bin=args.vsearch,
         )
     else:
-        print("[INFO] Skip vsearch clustering. Existing UC files will be used.")
+        console.info("Workflow", "Skip vsearch clustering. Existing UC files will be used.")
 
     records, placeholder_maps = build_placeholder_taxonomy(
         input_fasta=input_fasta,
@@ -364,13 +429,13 @@ def run(args):
     write_placeholder_name_table(placeholder_maps, name_map_tsv)
 
     print()
-    print("[INFO] All jobs finished.")
-    print("[INFO] Main outputs:")
-    print(f"  FASTA        : {output_fasta}")
-    print(f"  Mapping TSV  : {mapping_tsv}")
-    print(f"  Taxonomy TSV : {taxonomy_tsv}")
-    print(f"  Summary TSV  : {summary_tsv}")
-    print(f"  Name map TSV : {name_map_tsv}")
+    print(console.style("All jobs finished.", "success"))
+    print(console.style("Main outputs:", "heading"))
+    print(f"  {console.style('FASTA', 'heading')}: {console.style(output_fasta, 'path')}")
+    print(f"  {console.style('Mapping TSV', 'heading')}: {console.style(mapping_tsv, 'path')}")
+    print(f"  {console.style('Taxonomy TSV', 'heading')}: {console.style(taxonomy_tsv, 'path')}")
+    print(f"  {console.style('Summary TSV', 'heading')}: {console.style(summary_tsv, 'path')}")
+    print(f"  {console.style('Name map TSV', 'heading')}: {console.style(name_map_tsv, 'path')}")
 
 
 if __name__ == "__main__":

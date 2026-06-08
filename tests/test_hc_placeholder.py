@@ -1,7 +1,7 @@
 import io
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 import hc_placeholder as hc
@@ -17,6 +17,19 @@ def uc_h(member: str, centroid: str) -> str:
 
 
 class HcPlaceholderTests(unittest.TestCase):
+    def tearDown(self):
+        cli.console.configure_color("never")
+
+    def test_cli_can_force_colored_help(self):
+        stdout = io.StringIO()
+
+        with redirect_stdout(stdout):
+            with self.assertRaises(SystemExit):
+                cli.parse_args(["--color", "always", "--help"])
+
+        self.assertIn("\033[", stdout.getvalue())
+        self.assertIn("hc_placeholder", stdout.getvalue())
+
     def test_cli_defaults_are_explicit_for_package_workflow(self):
         args = cli.parse_args(["-i", "input.fa", "--output-prefix", "OUT"])
 

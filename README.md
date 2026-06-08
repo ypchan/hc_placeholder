@@ -91,6 +91,13 @@ Run from the repository root without installing the console script:
 python3 -m hc_placeholder --help
 ```
 
+Color is enabled automatically in interactive terminals. Force or disable it with:
+
+```bash
+hc_placeholder --color always --help
+hc_placeholder --color never --help
+```
+
 Import from Python:
 
 ```python

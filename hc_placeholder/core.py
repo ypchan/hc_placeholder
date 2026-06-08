@@ -24,6 +24,8 @@ from pathlib import Path
 from collections import Counter, OrderedDict
 from typing import Optional
 
+from . import console
+
 
 __version__ = "0.1.0"
 
@@ -254,7 +256,7 @@ def run_command(cmd):
     """
     Run shell command safely.
     """
-    print("[CMD]", " ".join(str(x) for x in cmd))
+    console.command(cmd)
 
     result = subprocess.run(
         cmd,
@@ -307,13 +309,13 @@ def run_vsearch_hierarchical_clustering(
         uc_file = Path(f"{level_prefix}.uc")
 
         print()
-        print("=" * 70)
-        print(f"[INFO] Rank     : {rank}")
-        print(f"[INFO] Identity : {identity}")
-        print(f"[INFO] Input    : {current_input}")
-        print(f"[INFO] Centroid : {centroid_fasta}")
-        print(f"[INFO] UC file  : {uc_file}")
-        print("=" * 70)
+        console.rule()
+        console.info("Rank", rank)
+        console.info("Identity", identity)
+        console.info("Input", current_input)
+        console.info("Centroid", centroid_fasta)
+        console.info("UC file", uc_file)
+        console.rule()
 
         cmd = [
             vsearch_bin,
@@ -331,7 +333,7 @@ def run_vsearch_hierarchical_clustering(
         current_input = centroid_fasta
 
     print()
-    print("[INFO] Hierarchical vsearch clustering finished.")
+    print(console.style("Hierarchical vsearch clustering finished.", "success"))
 
 
 # ============================================================
@@ -438,7 +440,7 @@ def build_placeholder_taxonomy(
     else:
         validate_fasta_records(fasta_records, input_fasta)
 
-    print(f"[INFO] Input sequences: {len(fasta_records)}")
+    console.info("Input sequences", len(fasta_records))
 
     level_maps = {}
 
@@ -449,7 +451,10 @@ def build_placeholder_taxonomy(
             raise FileNotFoundError(f"UC file not found: {uc_file}")
 
         level_maps[rank] = parse_uc(uc_file)
-        print(f"[INFO] Parsed UC: {rank:8s} id{identity}, records={len(level_maps[rank])}")
+        console.info(
+            "Parsed UC",
+            f"{rank:8s} id{identity}, records={len(level_maps[rank])}",
+        )
 
     records = []
 

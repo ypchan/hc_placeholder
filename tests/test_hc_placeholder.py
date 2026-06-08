@@ -54,9 +54,33 @@ class HcPlaceholderTests(unittest.TestCase):
 
     def test_clean_seq_id_removes_tax_and_trailing_text(self):
         self.assertEqual(
-            hc.clean_seq_id("AY846379.1.1791;tax=k:Eukaryota,p:X extra"),
+            hc.clean_seq_id("AY846379.1.1791;tax=k:Eukaryota,p:X extra description"),
             "AY846379.1.1791",
         )
+
+    def test_clean_seq_id_preserves_non_tax_semicolon_fields(self):
+        self.assertEqual(
+            hc.clean_seq_id("seq1;size=42;tax=d:Archaea,p:X\tmore description"),
+            "seq1;size=42",
+        )
+
+    def test_read_fasta_records_drops_header_descriptions(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            input_fasta = Path(tmpdir) / "input.fa"
+            input_fasta.write_text(
+                ">seq1;size=42;tax=d:Archaea,p:X first description\n"
+                "ACGT\n"
+                ">seq2\tsecond description\n"
+                "ACGA\n",
+                encoding="utf-8",
+            )
+
+            records = hc.read_fasta_records(input_fasta)
+
+        self.assertEqual(records[0]["original_id"], "seq1;size=42;tax=d:Archaea,p:X")
+        self.assertEqual(records[0]["seq_id"], "seq1;size=42")
+        self.assertEqual(records[1]["original_id"], "seq2")
+        self.assertEqual(records[1]["seq_id"], "seq2")
 
     def test_parse_uc_maps_seeds_and_hits(self):
         with tempfile.TemporaryDirectory() as tmpdir:

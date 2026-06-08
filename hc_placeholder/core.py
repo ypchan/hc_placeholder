@@ -71,15 +71,33 @@ def clean_seq_id(full_id: str) -> str:
     """
     Extract clean sequence ID from FASTA header.
 
+    Only the first whitespace-delimited token is considered part of the ID.
+    Within that token, existing ;tax= content is removed conservatively. Other
+    semicolon fields such as ;size= are left untouched.
+
     Example:
-        AY846379.1.1791;tax=k:Eukaryota,p:Archaeplastida,...
+        AY846379.1.1791;tax=k:Eukaryota,p:Archaeplastida,... description
 
     Return:
         AY846379.1.1791
     """
-    first_token = full_id.strip().split()[0]
+    first_token = extract_fasta_label(full_id)
     clean_id = first_token.split(";tax=")[0]
     return clean_id
+
+
+def extract_fasta_label(header: str) -> str:
+    """
+    Return the first non-whitespace token from a FASTA header.
+
+    This mirrors the conservative label behavior used by vsearch and keeps
+    descriptions after spaces, tabs, or other whitespace out of generated IDs.
+    """
+    tokens = header.strip().split(maxsplit=1)
+    if not tokens:
+        raise ValueError("FASTA header is empty after trimming whitespace.")
+
+    return tokens[0]
 
 
 def validate_tax_token(value: str, label: str):
@@ -158,7 +176,7 @@ def read_fasta_records(fasta_file: Path):
     seq_chunks = []
 
     with open(fasta_file, "r", encoding="utf-8", errors="replace") as f:
-        for line in f:
+        for line_no, line in enumerate(f, start=1):
             line = line.rstrip("\n")
 
             if not line:
@@ -172,7 +190,12 @@ def read_fasta_records(fasta_file: Path):
                         "sequence": "".join(seq_chunks),
                     })
 
-                current_id = line[1:].strip().split()[0]
+                try:
+                    current_id = extract_fasta_label(line[1:])
+                except ValueError as exc:
+                    raise RuntimeError(
+                        f"Invalid FASTA header in {fasta_file} at line {line_no}: {exc}"
+                    ) from exc
                 seq_chunks = []
             else:
                 seq_chunks.append(line.strip())

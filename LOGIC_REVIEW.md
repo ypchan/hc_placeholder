@@ -28,7 +28,7 @@ original sequences
 - `*_name`：分配给 centroid 的 placeholder 名。
 - `lineage`：最终 SINTAX lineage。
 
-这个结构的优点是每条序列都可以追溯到聚类链条，没有只输出 centroid 而丢失原始序列。主要风险是 placeholder 编号依赖输入顺序和 `vsearch --cluster_fast` 的贪婪聚类结果；同一批生物序列如果输入顺序变化，编号可能变化。
+这个结构的优点是每条序列都可以追溯到聚类链条，没有只输出 centroid 而丢失原始序列。在当前工作流里，`vsearch --cluster_fast` 会按长度排序，因此单次数据库构建不把输入 FASTA 顺序视为主要风险。跨版本增量更新若需要保持旧编号，仍建议保留并复用旧的 name map。
 
 ## 生态学视角
 
@@ -49,7 +49,7 @@ original sequences
 
 - 在 README 或发布说明中明确这些 rank 是 placeholder rank，不是命名法规意义上的 taxonomy。
 - 输入前做 chimera 去除、非目标 marker 过滤、长度/方向/质量控制。
-- 如果输入可能包含 Bacteria、Eukaryota、organelle 或非 SSU 序列，先做 domain 预筛选；`--domain` 只改输出标签，不会自动鉴定 domain。
+- 当前假设输入已经完成 domain 预筛选；`--domain` 只是输出标签，不做自动鉴定。
 - 可选保留原始 `;tax=` 字段到审计表，方便之后检查 placeholder 与已有注释是否冲突。
 
 ## 统计学视角
@@ -59,7 +59,7 @@ original sequences
 建议：
 
 - 记录每次运行的输入 FASTA checksum、阈值、`vsearch` 版本、命令行参数。
-- 做输入顺序扰动或阈值扰动，估计 placeholder 编号和 cluster 数的稳定性。
+- 做阈值扰动，估计 placeholder cluster 数和下游结论的稳定性。
 - 输出每个 placeholder 的成员数，特别是 singleton 和低丰度 cluster。
 - 对跨版本数据库，避免简单重跑后重编号；应使用旧的 centroid/name map 尽量保留已有名称，只给新增 cluster 分配新编号。
 
@@ -80,6 +80,5 @@ original sequences
 - 增加运行 manifest，例如 `run.json`，记录版本、参数、阈值、输入 checksum、输出文件名。
 - 增加 `cluster.summary.tsv`：rank、placeholder name、centroid ID、parent placeholder、member count。
 - 增加可配置阈值文件，例如 TOML/YAML/TSV，而不是只能修改源码。
-- 增加稳定命名策略，例如以 parent path + centroid sequence hash 排序，或加载旧 name map 做增量更新。
-- 对大 FASTA 输入，考虑流式写输出和更明确的临时文件策略。
-- 对 SINTAX 兼容性增加测试，包括 header 中分号、空白、重复 accession 的情况。
+- 如果要做跨版本增量数据库，增加旧 name map 复用策略。
+- FASTA header 采用保守清理：只使用第一个 whitespace-delimited token，去掉其中 `;tax=` 及其后内容，保留其他分号字段。

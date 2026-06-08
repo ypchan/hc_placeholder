@@ -25,7 +25,7 @@ The default workflow is:
 5. Assign placeholder names such as `hifimeta_p000001`.
 6. Write all original sequences, not only centroids, to a SINTAX-compatible FASTA.
 
-Existing `;tax=` annotations in input FASTA headers are ignored for naming. The default domain is `Archaea`, but it can be changed with `--domain`.
+Existing `;tax=` annotations in input FASTA headers are ignored for naming. Header descriptions after the first whitespace character are not used in output IDs. Other semicolon fields in the first FASTA token, such as `;size=`, are preserved. The default domain is `Archaea`, but it can be changed with `--domain`.
 
 ## Requirements
 

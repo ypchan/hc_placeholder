@@ -22,7 +22,7 @@ The default workflow is:
 2. Cluster species centroids to genus (`0.901`).
 3. Continue centroid-to-centroid clustering for family (`0.801`), order (`0.729`), class (`0.722`), and phylum (`0.696`).
 4. Trace every original sequence through the UC files.
-5. Assign placeholder names such as `FLPace16S_p000001`.
+5. Assign placeholder names such as `hifimeta_p000001`.
 6. Write all original sequences, not only centroids, to a SINTAX-compatible FASTA.
 
 Existing `;tax=` annotations in input FASTA headers are ignored for naming. The default domain is `Archaea`, but it can be changed with `--domain`.
@@ -78,10 +78,10 @@ Run clustering and build outputs:
 ```bash
 hc-placeholder \
   --input input.fa \
-  --outdir hier_placeholder \
-  --prefix FLPace16S \
+  --output-prefix FLPace16S \
+  --outdir hc_cluster \
   --domain Archaea \
-  --threads 24 \
+  --vsearch-threads 24 \
   --strand both
 ```
 
@@ -104,8 +104,8 @@ Reuse existing UC files without rerunning `vsearch`:
 ```bash
 hc-placeholder \
   --input input.fa \
-  --outdir hier_placeholder \
-  --prefix FLPace16S \
+  --output-prefix FLPace16S \
+  --outdir hc_cluster \
   --skip-clustering
 ```
 
@@ -120,9 +120,11 @@ The UC files must match the naming pattern:
 <prefix>.phylum.id0.696.uc
 ```
 
+`--output-prefix` is required and controls output file names plus vsearch UC/centroid file names. `--placeholder-prefix` controls the names written inside the taxonomy strings and defaults to `hifimeta`.
+
 ## Outputs
 
-For prefix `FLPace16S`, the main outputs are:
+For output prefix `FLPace16S`, the main outputs are:
 
 ```text
 FLPace16S.placeholder.sintax.fa

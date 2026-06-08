@@ -1,8 +1,11 @@
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 
 import hc_placeholder as hc
+from hc_placeholder import cli
 
 
 def uc_s(label: str) -> str:
@@ -14,6 +17,41 @@ def uc_h(member: str, centroid: str) -> str:
 
 
 class HcPlaceholderTests(unittest.TestCase):
+    def test_cli_defaults_are_explicit_for_package_workflow(self):
+        args = cli.parse_args(["-i", "input.fa", "--output-prefix", "OUT"])
+
+        self.assertEqual(args.outdir, "hc_cluster")
+        self.assertEqual(args.output_prefix, "OUT")
+        self.assertEqual(args.placeholder_prefix, "hifimeta")
+        self.assertEqual(args.vsearch_threads, 24)
+
+    def test_cli_requires_output_prefix(self):
+        stderr = io.StringIO()
+
+        with redirect_stderr(stderr):
+            with self.assertRaises(SystemExit):
+                cli.parse_args(["-i", "input.fa"])
+
+        self.assertIn("--output-prefix", stderr.getvalue())
+
+    def test_cli_suggests_misspelled_input_option(self):
+        stderr = io.StringIO()
+
+        with redirect_stderr(stderr):
+            with self.assertRaises(SystemExit):
+                cli.parse_args(["--inpt", "input.fa", "--output-prefix", "OUT"])
+
+        self.assertIn("Did you mean `--inpt` -> `--input`?", stderr.getvalue())
+
+    def test_cli_keeps_legacy_threads_alias(self):
+        stderr = io.StringIO()
+
+        with redirect_stderr(stderr):
+            args = cli.parse_args(["-i", "input.fa", "--output-prefix", "OUT", "--threads", "8"])
+
+        self.assertEqual(args.vsearch_threads, 8)
+        self.assertIn("--threads is deprecated", stderr.getvalue())
+
     def test_clean_seq_id_removes_tax_and_trailing_text(self):
         self.assertEqual(
             hc.clean_seq_id("AY846379.1.1791;tax=k:Eukaryota,p:X extra"),
@@ -71,13 +109,14 @@ class HcPlaceholderTests(unittest.TestCase):
                 outdir=tmp,
                 prefix=prefix,
                 domain="Bacteria",
+                placeholder_prefix="hifimeta",
             )
 
             self.assertEqual(len(records), 2)
             self.assertEqual(records[0]["d_name"], "Bacteria")
             self.assertEqual(records[0]["lineage"].split(",")[0], "d:Bacteria")
-            self.assertEqual(records[0]["s_name"], "TEST_s000001")
-            self.assertEqual(records[1]["s_name"], "TEST_s000001")
+            self.assertEqual(records[0]["s_name"], "hifimeta_s000001")
+            self.assertEqual(records[1]["s_name"], "hifimeta_s000001")
             self.assertEqual(len(placeholder_maps["species"]), 1)
 
     def test_validated_fasta_rejects_duplicated_clean_ids(self):

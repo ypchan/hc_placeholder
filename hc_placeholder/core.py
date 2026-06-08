@@ -14,7 +14,7 @@ Input FASTA header example:
     >AY846379.1.1791;tax=k:Eukaryota,p:Archaeplastida,c:Chloroplastida,o:Chlorophyta,f:Chlorophyceae,g:Sphaeropleales,s:Monoraphidium
 
 Output FASTA header example:
-    >AY846379.1.1791;tax=d:Archaea,p:FLPace16S_p000001,c:FLPace16S_c000001,o:FLPace16S_o000001,f:FLPace16S_f000001,g:FLPace16S_g000001,s:FLPace16S_s000001
+    >AY846379.1.1791;tax=d:Archaea,p:hifimeta_p000001,c:hifimeta_c000001,o:hifimeta_o000001,f:hifimeta_f000001,g:hifimeta_g000001,s:hifimeta_s000001
 """
 
 import re
@@ -22,6 +22,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from collections import Counter, OrderedDict
+from typing import Optional
 
 
 __version__ = "0.1.0"
@@ -193,7 +194,7 @@ def write_sintax_fasta(records, output_fasta: Path):
     This function writes all original input sequences, not only centroids.
 
     Output header example:
-        >AY846379.1.1791;tax=d:Archaea,p:FLPace16S_p000001,c:FLPace16S_c000001,o:FLPace16S_o000001,f:FLPace16S_f000001,g:FLPace16S_g000001,s:FLPace16S_s000001
+        >AY846379.1.1791;tax=d:Archaea,p:hifimeta_p000001,c:hifimeta_c000001,o:hifimeta_o000001,f:hifimeta_f000001,g:hifimeta_g000001,s:hifimeta_s000001
     """
     with open(output_fasta, "w", encoding="utf-8") as out:
         for r in records:
@@ -370,12 +371,12 @@ def make_placeholder_ids(values, rank_code: str, prefix: str):
     Create placeholder names.
 
     Example:
-        FLPace16S_p000001
-        FLPace16S_c000001
-        FLPace16S_o000001
-        FLPace16S_f000001
-        FLPace16S_g000001
-        FLPace16S_s000001
+        hifimeta_p000001
+        hifimeta_c000001
+        hifimeta_o000001
+        hifimeta_f000001
+        hifimeta_g000001
+        hifimeta_s000001
 
     Note:
         These names do not include p__, c__, o__, etc.,
@@ -398,11 +399,15 @@ def build_placeholder_taxonomy(
     prefix: str,
     domain: str = DEFAULT_DOMAIN,
     fasta_records=None,
+    placeholder_prefix: Optional[str] = None,
 ):
     """
     Build hierarchical placeholder taxonomy from vsearch UC files.
     """
     validate_tax_token(prefix, "prefix")
+    if placeholder_prefix is None:
+        placeholder_prefix = prefix
+    validate_tax_token(placeholder_prefix, "placeholder-prefix")
     validate_tax_token(domain, "domain")
 
     if fasta_records is None:
@@ -464,37 +469,37 @@ def build_placeholder_taxonomy(
     phylum_ids = make_placeholder_ids(
         [r["phylum_centroid"] for r in records],
         "p",
-        prefix,
+        placeholder_prefix,
     )
 
     class_ids = make_placeholder_ids(
         [r["class_centroid"] for r in records],
         "c",
-        prefix,
+        placeholder_prefix,
     )
 
     order_ids = make_placeholder_ids(
         [r["order_centroid"] for r in records],
         "o",
-        prefix,
+        placeholder_prefix,
     )
 
     family_ids = make_placeholder_ids(
         [r["family_centroid"] for r in records],
         "f",
-        prefix,
+        placeholder_prefix,
     )
 
     genus_ids = make_placeholder_ids(
         [r["genus_centroid"] for r in records],
         "g",
-        prefix,
+        placeholder_prefix,
     )
 
     species_ids = make_placeholder_ids(
         [r["species_centroid"] for r in records],
         "s",
-        prefix,
+        placeholder_prefix,
     )
 
     for r in records:

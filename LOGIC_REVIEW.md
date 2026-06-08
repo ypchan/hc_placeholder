@@ -16,7 +16,7 @@ original sequences
   -> phylum centroids,  id 0.696
 ```
 
-每一级 `vsearch --cluster_fast` 都使用上一级 centroid FASTA 作为输入。随后代码解析每个 UC 文件，把每条原始序列追踪到 species/genus/family/order/class/phylum centroid，并给每个 rank 的 centroid 分配占位名，例如 `FLPace16S_g000001`。最终输出完整原始序列的 SINTAX FASTA 和多个 TSV 表。
+每一级 `vsearch --cluster_fast` 都使用上一级 centroid FASTA 作为输入。随后代码解析每个 UC 文件，把每条原始序列追踪到 species/genus/family/order/class/phylum centroid，并给每个 rank 的 centroid 分配占位名，例如 `hifimeta_g000001`。最终输出完整原始序列的 SINTAX FASTA 和多个 TSV 表。
 
 ## 表逻辑审查
 

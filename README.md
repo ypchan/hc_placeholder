@@ -78,7 +78,7 @@ Run clustering and build outputs:
 ```bash
 hc_placeholder \
   --input input.fa \
-  --output-prefix FLPace16S \
+  --output-prefix mydb \
   --outdir hc_cluster \
   --domain Archaea \
   --vsearch-threads 24 \
@@ -111,7 +111,7 @@ Reuse existing UC files without rerunning `vsearch`:
 ```bash
 hc_placeholder \
   --input input.fa \
-  --output-prefix FLPace16S \
+  --output-prefix mydb \
   --outdir hc_cluster \
   --skip-clustering
 ```
@@ -127,18 +127,18 @@ The UC files must match the naming pattern:
 <prefix>.phylum.id0.696.uc
 ```
 
-`--output-prefix` is required and controls output file names plus vsearch UC/centroid file names. `--placeholder-prefix` controls the names written inside the taxonomy strings and defaults to `hifimeta`.
+`--output-prefix` is required. Use your own project or database short name, for example `mydb`; it controls output file names plus vsearch UC/centroid file names. `--placeholder-prefix` controls the names written inside the taxonomy strings and defaults to `hifimeta`.
 
 ## Outputs
 
-For output prefix `FLPace16S`, the main outputs are:
+For output prefix `mydb`, the main outputs are:
 
 ```text
-FLPace16S.placeholder.sintax.fa
-FLPace16S.placeholder.hierarchy.mapping.tsv
-FLPace16S.placeholder.taxonomy.tsv
-FLPace16S.placeholder.rank.summary.tsv
-FLPace16S.placeholder.name.map.tsv
+mydb.placeholder.sintax.fa
+mydb.placeholder.hierarchy.mapping.tsv
+mydb.placeholder.taxonomy.tsv
+mydb.placeholder.rank.summary.tsv
+mydb.placeholder.name.map.tsv
 ```
 
 The mapping table is the most complete audit table. It includes original IDs, centroid IDs at every rank, placeholder names, domain, and final lineage.

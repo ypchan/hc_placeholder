@@ -167,12 +167,12 @@ def parse_args(argv=None):
         epilog=textwrap.dedent(
             """
             Examples:
-              hc_placeholder -i input.fa --output-prefix FLPace16S
-              hc_placeholder -i input.fa --output-prefix FLPace16S --placeholder-prefix hifimeta
-              hc_placeholder -i input.fa --output-prefix FLPace16S --skip-clustering
+              hc_placeholder -i input.fa --output-prefix mydb
+              hc_placeholder -i input.fa --output-prefix mydb --placeholder-prefix hifimeta
+              hc_placeholder -i input.fa --output-prefix mydb --skip-clustering
 
             Prefixes:
-              --output-prefix       Prefix for output files and vsearch UC/centroid files.
+              --output-prefix       Your project/database short name for output files and vsearch UC/centroid files.
               --placeholder-prefix  Prefix written inside placeholder taxonomy labels.
             """
         ),
@@ -286,7 +286,7 @@ def parse_args(argv=None):
             2,
             f"\n{console.style('Error:', 'error')} missing required arguments: --input/-i and --output-prefix\n\n"
             "Example:\n"
-            "  hc_placeholder -i input.fa --output-prefix FLPace16S\n",
+            "  hc_placeholder -i input.fa --output-prefix mydb\n",
         )
 
     args = parser.parse_args(argv)
@@ -316,7 +316,7 @@ def parse_args(argv=None):
         parser.error(
             "missing required argument(s): "
             + ", ".join(missing)
-            + ". Example: hc_placeholder -i input.fa --output-prefix FLPace16S"
+            + ". Example: hc_placeholder -i input.fa --output-prefix mydb"
         )
 
     if args.vsearch_threads < 1:
